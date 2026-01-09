@@ -1,0 +1,235 @@
+---
+title: "Online_Retail"
+author: "FNU Dimple"
+date: "2025-09-03"
+output:
+  pdf_document: default
+  word_document: default
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Load the Data
+```{r}
+library(tidyverse)
+library(readr)
+retail <- read_csv("~/Desktop/Online_Retail.csv")
+#View(Online_Retail)
+```
+Data successfully loaded.
+
+# Q1:What is the mean and median of TransactionValue?
+### Compare the mean and median, and explain whether “TransactionValue” is skewed or symmetric. Provide both numeric results and a histogram visualization.
+
+
+```{r}
+mean_tv   <- mean(retail$TransactionValue, na.rm = TRUE)
+median_tv <- median(retail$TransactionValue, na.rm = TRUE)
+
+mean_tv
+median_tv
+
+# Histogram
+
+hist(retail$TransactionValue, 
+     breaks = 50,
+     col = "darkgrey", 
+     main = "Histogram of TransactionValue",
+     xlab = "Transaction Value")
+
+```
+
+**Interpretation:** The mean TransactionValue (18.11 GBP) is noticeably higher than the median (9.84 GBP), which indicates that the data is right-skewed. This suggests that most customers make relatively small purchases, while a few very large transactions raise the overall average. The histogram confirms this pattern, showing a strong concentration of transactions near zero, with a long tail caused by high-value orders and some negative values from returns.
+
+**Business Significance:** For decision-making, managers should rely more on the median as it better represents a “typical” customer purchase. The presence of a few very large transactions (likely wholesalers) shows that the company serves both small retail buyers and large wholesale buyers. This insight can help the retailer segment customers and design separate pricing or promotion strategies.
+
+# Q2: What is the IQR and standard deviation of TransactionValue?
+### Include both numeric results and an appropriate chart (e.g., boxplot) to illustrate variability.
+
+
+```{r}
+# IQR and SD
+iqr_tv <- IQR(retail$TransactionValue, na.rm = TRUE)
+sd_tv  <- sd(retail$TransactionValue, na.rm = TRUE)
+iqr_tv
+sd_tv
+# Boxplot
+boxplot(retail$TransactionValue, 
+        main = "Boxplot of TransactionValue",
+        col = "black")
+
+```
+
+**Interpretation:** The IQR of TransactionValue is 13.65, showing that the middle 50% of transactions are tightly clustered within a narrow range of small order values. However, the standard deviation is very high (approximately 380), which indicates substantial variability due to the presence of extreme values. The boxplot confirms this pattern: most transactions are small, but there are numerous outliers on both the high and low ends, reflecting very large wholesale purchases as well as negative values from returns.
+
+**Business Significance:** This highlights that the retailer serves two types of customers — many small retail buyers and a few very large buyers/returns that heavily influence the spread. Managers should be careful when using averages and instead focus on medians or segmentation analysis to better understand typical customer behavior..
+
+# Q3: What is the correlation between the Quantity and UnitPrice?
+### Provide the numeric correlation and a scatterplot visualization. Interpret what the relationship may imply for the retailer’s pricing or sales strategy.
+
+```{r}
+# Correlation
+cor_qp <- cor(retail$Quantity, retail$UnitPrice, use = "complete.obs")
+cor_qp
+# Scatterplot
+plot(retail$Quantity, retail$UnitPrice, 
+     pch = 16, 
+     col = "darkgrey",
+     main = "Scatterplot: Quantity vs UnitPrice", 
+     xlab = "Quantity", 
+     ylab = "Unit Price")
+```
+
+**Interpretation:** The correlation between Quantity and UnitPrice is approximately -0.001, which is essentially zero. This indicates that there is no significant linear relationship between how many items customers purchase and the unit price of those items. The scatterplot confirms this result, as points are widely scattered without forming a clear upward or downward trend.
+
+**Business Significance:** For the retailer, this means that higher quantities purchased are not systematically associated with either lower prices (bulk discounts) or higher prices (premium goods). Pricing strategy may therefore be independent of order size, and the company could consider introducing targeted discounts for bulk purchases to strengthen this relationship and encourage higher-volume sales. 
+
+# Q4:Show the breakdown of the number of transactions by countries, i.e., how many transactions are in the dataset for each country (consider all records, including return transactions).
+
+
+```{r}
+transactions_by_country <- retail %>%
+  group_by(Country) %>%
+  summarise(num_transactions = n())
+
+transactions_by_country
+
+# Optional plot
+ggplot(transactions_by_country, aes(x = reorder(Country, -num_transactions), 
+                                    y = num_transactions)) +
+  geom_bar(stat = "identity", fill = "black") +
+  coord_flip() +
+  labs(title = "Number of Transactions by Country", x = "Country", y = "Transactions")
+
+```
+
+**Interpretation:** The breakdown of transactions by country shows that the United Kingdom dominates with the highest number of transactions, far exceeding all other countries. Germany, France, Ireland (EIRE), and Spain also contribute a noticeable number of transactions, while most other countries have very few.
+
+**Business Significance:** Since the majority of transactions come from the UK, the retailer should prioritize its operations, logistics, and marketing efforts in the UK. However, the presence of transactions from multiple other countries suggests potential growth opportunities for expanding international sales.
+
+# Q5: Show the breakdown of the total sum of transaction values by countries, i.e., how much money in total has been spent by customers from each country. Show only countries where the total transaction value exceeds 130,000 British Pound.
+
+```{r}
+value_by_country <- retail %>%
+  group_by(Country) %>%
+  summarise(total_value = sum(TransactionValue, na.rm = TRUE)) %>%
+  filter(total_value > 130000)
+value_by_country
+
+# Bar chart
+ggplot(value_by_country, aes(x = reorder(Country, -total_value), y = total_value)) +
+  geom_bar(stat = "identity", fill = "darkgrey") +
+  coord_flip() +
+  labs(title = "Total Transaction Value by Country", x = "Country", y = "Total Value")
+```
+
+
+**Interpretation:** The bar chart shows the total transaction value by country, considering only those countries where total spending exceeded £130,000. The results clearly highlight that the United Kingdom contributes the highest transaction value, far greater than any other country. Other countries like France, Germany, EIRE, Netherlands, and Australia also appear, but their transaction values are relatively much smaller.
+
+**Business Significance:**
+For the retailer, this means that the UK is the primary market, generating the vast majority of revenue. This insight helps the business focus its resources more efficiently. Marketing campaigns, logistics, and inventory planning should prioritize the UK, while secondary strategies can be designed for smaller contributing markets like France or Germany. The filtering step (> £130,000) ensures that analysis is focused only on significant markets instead of wasting attention on negligible sales. This way, management can make better decisions about where to invest time and money.
+
+# Q6: What are the top 5 products (identified by StockCode) that have generated the highest revenue for the retailer? (i.e., item with the highest total sum of ‘TransactionValue).
+
+```{r}
+top5_products <- retail %>%
+  group_by(StockCode) %>%
+  summarise(total_revenue = sum(TransactionValue, na.rm = TRUE)) %>%
+  arrange(desc(total_revenue)) %>%
+  head(5)
+top5_products
+
+ggplot(top5_products, aes(x = reorder(StockCode, -total_revenue), y = total_revenue)) +
+  geom_bar(stat = "identity", fill = "purple") +
+  labs(title = "Top 5 Products by Revenue", 
+       x = "StockCode", 
+       y = "Revenue (GBP)")
+```
+
+
+**Interpretation:** The analysis shows the Top 5 products by revenue based on their StockCode. The product with StockCode DOT generated the highest revenue (~206,245 GBP), followed by StockCode 22423 (~164,762 GBP). The remaining three products (47566, 85123A, 85099B) generated comparatively lower revenues, in the range of ~92,000–98,000 GBP.
+The bar chart clearly shows that DOT and 22423 dominate sales, while other products contribute less in comparison.
+
+**Business Significance:**
+From a retailer’s perspective, identifying top revenue-generating products is critical for inventory planning, marketing, and strategic promotions. Since DOT and 22423 are leading revenue drivers, the company should ensure:
+Adequate stock availability for these products.
+Marketing campaigns highlighting these top sellers to maximize sales.
+Analysis of customer buying patterns to understand why these products perform better.
+On the other hand, the lower-performing products among the top 5 may need bundling strategies or cross-selling techniques to push sales further. Overall, focusing on these products helps maximize profit and strengthen customer loyalty.
+
+# Q7: What is the second most popular product (judged by the total quantity of the orders) ordered by Portuguese customers?
+
+```{r}
+portugal_products <- retail %>%
+  filter(Country == "Portugal") %>%
+  group_by(StockCode) %>%
+  summarise(total_quantity = sum(Quantity, na.rm = TRUE)) %>%
+  arrange(desc(total_quantity))
+
+# Second most popular
+portugal_products[2, ]
+
+ggplot(portugal_products[1:5, ], aes(x = reorder(StockCode, -total_quantity), y = total_quantity)) +
+  geom_bar(stat = "identity", fill = "orange") +
+  labs(title = "Top Products in Portugal by Quantity", 
+       x = "StockCode", 
+       y = "Quantity Sold")
+```
+
+
+**Interpretation:** The analysis of Portuguese customers’ purchases shows that the most popular product (by quantity sold) is StockCode 22740 with the highest sales, while the second most popular product is StockCode 84991 with a total of 218 units sold. The bar chart highlights the top 5 products sold in Portugal, showing that customer demand is somewhat evenly distributed among these products, though 22740 leads slightly.
+
+**Business Significance:**
+For the retailer, knowing the most and second most popular products in a specific country like Portugal is highly valuable.
+StockCode 84991, being the second most popular, indicates strong and consistent demand.
+The company should ensure regular inventory availability of these products in Portugal to avoid stockouts.
+Marketing campaigns or localized promotions can focus on these high-demand items to strengthen customer engagement.
+Comparing Portugal’s product demand with other countries can also reveal whether these products are globally popular or mainly region-specific.
+Overall, this insight allows the retailer to customize its supply chain and marketing strategy for Portugal, ensuring customers find their preferred items without disruption.
+
+# Q8: What is the average transaction value of French customers for transactions where the quantity of items ordered is exactly 1? (Hint: You need to filter both based on the country and the quantity).
+
+```{r}
+french_avg <- retail %>%
+  filter(Country == "France" & Quantity == 1) %>%
+  summarise(avg_value = mean(TransactionValue, na.rm = TRUE))
+
+french_avg
+```
+
+**Interpretation:** 
+The analysis shows that when French customers purchase exactly one item, the average transaction value is approximately 34.91 GBP. This indicates that French customers typically spend a moderate amount per single-item purchase. Compared to low-value impulse buys, this suggests that their one-item transactions are not very cheap products, but rather mid-range priced items.
+
+**Business Significance:**
+For the retailer, this finding has several important implications:
+Since French customers are willing to spend ~35 GBP on a single product, the retailer could highlight mid-range and premium items in the French market.
+To encourage larger basket sizes, the company could introduce free-shipping thresholds (e.g., above 40–50 GBP) so customers are motivated to add more products.
+Bundling offers (e.g., “Buy 2 for 60 GBP”) can push customers to increase their order size while aligning with their average spending behavior.
+This insight also helps in personalized marketing—France could be targeted with promotions that feature mid-value products as the anchor.
+
+
+# Conclusion:
+
+The overall analysis highlights clear business opportunities for the retailer. By identifying top-performing products and high-value markets, the company can prioritize inventory management, secure consistent stock levels, and design targeted marketing campaigns to maximize revenue. The findings also reveal the importance of encouraging larger basket sizes through bundling strategies, discounts, or free-shipping thresholds. Additionally, while the UK remains the strongest market, countries like France and Portugal present growth potential that can be unlocked through localized promotions. Overall, the insights from this data provide a strong foundation for data-driven decision-making, enabling the retailer to optimize sales strategies, strengthen customer loyalty, and improve profitability.
+
+# Short Answer
+
+### 1: In an analytics project, what is the role and importance of data exploration and data preparation? How should data be presented?
+
+*Answer:* Exploratory data analysis and data preparation constitute the foundation of every analytics project. When we first receive a dataset, we need to explore it such that we understand its structure, check for any missing values or outliers, and understand how the data behaves overall. If the data itself is incorrect or is incomplete, then the entire analysis can provide us with wrong results. It is for this reason that, prior to preparation, cleaning of the data, removal of duplicates, handling missing values, and bringing it into a workable format is important. Once the data is prepared, it must be well presented through graphs, charts, dashboards, or summary tables so that the business users and stakeholders can easily understand the results and make informed decisions.
+
+### 2: What insights can summary statistics provide?
+
+*Answer:* Summary statistics describe the dataset. Some metrics like mean, median, minimum, maximum, and standard deviation help us understand how much is the value of the data, how much the data is spread, and how many outliers are there.
+Let’s assume if any business looks properly at the mean, median, and std of customer expenses, then it can know how much the average customer has spent and how much difference comes. This information is used to know the normal pattern and to make strategies very well.
+
+### 3: Describe two data transformations or imputation methods, and explain when they might be appropriate.
+
+*Answer:* Sometimes data transformations or imputation are needed when data cannot be analyzed directly.
+Let’s assume data is skewed and in sales also the transactions are very large. To normalize them, log transformation can be used.
+Same thing is in the case of missing values. To fulfill them, mean or median imputation can be used. Median imputation is more effective for skewed data because the effect of extreme values is less.
+By doing this, any model gives meaningful results.

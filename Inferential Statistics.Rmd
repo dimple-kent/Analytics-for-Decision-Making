@@ -1,0 +1,652 @@
+---
+title: "Inferential Statistics"
+author: "FNU Dimple"
+date: "2025-09-12"
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document:
+    df_print: paged
+  output: 
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Load all necessary library
+
+```{r}
+# install.packages(c("ggplot2","DescTools","Rmisc","scales"))
+library(ggplot2)
+library(DescTools)
+library(Rmisc)
+library(scales)
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Q1: The historical returns on a balanced portfolio have had an average return of 8% and a standard deviation of 12%. Assume that returns on this portfolio follow a normal distribution. What percentage of returns were greater than 20% ?
+```{r}
+
+```
+
+Answer: Find the percentage of portfolio returns that exceed 20%, given returns are Normal with mean = 0.08 and Standard deviation = 0.12
+
+We use the Normal distribution and standardize the threshold using the 
+
+**Standardization (Z-score):**
+
+$$Z = \frac{X-\mu}{\sigma}$$
+X is the threshold (0.20 for 20%),
+$\mu$ is the mean (0.08),
+$\sigma$ is the standard deviation (0.12).
+
+$$Z = \frac{0.20-0.08}{0.12}=1.0$$
+**Probability:**
+
+$$P(X > 0.20) = 1 - \Phi(Z)$$
+$$ P(X > 0.20) = 1 - \Phi(1.0) = 1 - 0.8413 = 0.1587 \approx 15.87\% $$
+
+where $\Phi$ is the CDF of the standard normal distribution.
+So 15.87% of returns exceed 20%
+
+# R code
+
+```{r}
+# Q1: Probability returns > 20%
+mean1 <- 0.08     # mean return
+sd1   <- 0.12     # standard deviation
+threshold <- 0.20 # 20%
+
+# compute probability
+prob_q1 <- 1 - pnorm(threshold, mean = mean1, sd = sd1)
+prob_q1_pct <- 100 * prob_q1
+round(prob_q1_pct, 2)
+
+```
+
+The results show that about 15.87% of the portfolio returns are greater than 20%. This indicates that while most returns are below 20%, there is still a noticeable chance of achieving higher-than-expected gains. The distribution is centered around an average of 8%, but the tail of the curve highlights that a small but meaningful share of outcomes exceed the 20% mark.
+
+**Visualization**
+
+```{r}
+library(ggplot2)
+
+x <- seq(mean1 - 4*sd1, mean1 + 4*sd1, length = 1000)
+df <- data.frame(x = x, y = dnorm(x, mean1, sd1))
+
+ggplot(df, aes(x, y)) +
+  geom_line(size = 0.9, color = "blue") +
+  geom_area(data = subset(df, x > threshold),
+            aes(x, y), fill = "red", alpha = 0.4) +
+  geom_vline(xintercept = threshold, linetype = "dashed", color = "black") +
+  labs(title = "Normal Distribution of Portfolio Returns",
+       subtitle = "Shaded area = P(Return > 20%)",
+       x = "Return", y = "Density") +
+  theme_minimal()
+```
+
+In the chart, the shaded red area to the right of 20% represents the probability of achieving returns above this threshold. The fact that this shaded area is smaller compared to the rest of the distribution illustrates that high returns are possible but less frequent, making them opportunities rather than the norm.
+
+**Business Significance:** For investors, this probability is important because it sets realistic expectations. It shows that while strong gains are achievable, they are not guaranteed and occur less often. Portfolio managers can use this information to balance investor expectations, design strategies that manage risk, and emphasize long-term stability rather than relying only on rare high-return events.
+
+# Q2: The average rent in a city is $1,500 per month with a standard deviation of $250. Assume rent follows the normal distribution. What percentage of rents are between $1,250 and $1,750?
+
+Answer: We use the Normal distribution and standardize both thresholds using the
+
+**Z-score:**
+
+$$Z = \frac{X-\mu}{\sigma}$$
+**Lower**
+
+$$Z_1 = \frac{1250-1500}{250}\approx-1$$
+**Upper**
+
+$$Z_2 = \frac{1750-1500}{250}\approx1$$
+
+$$P(1250<X<1750)=\Phi(1)−\Phi(−1)=2\Phi(1)−1\approx2(0.8413)−1\approx0.6827$$
+# R Code 
+
+```{r}
+# Percentage of rents between $1,250 and $1,750
+mean2 <- 1500
+sd2   <- 250
+lower <- 1250
+upper <- 1750
+
+# compute probability
+prob_q2 <- pnorm(upper, mean = mean2, sd = sd2) - pnorm(lower, mean = mean2, sd = sd2)
+prob_q2_pct <- 100 * prob_q2
+round(prob_q2_pct, 2)   # -> 68.27
+
+```
+
+The results show that about 68.27% of monthly rents fall between $1,250 and $1,750. This means that most renters in the city pay within this range, with the majority clustering around the average of $1,500. This reflects a typical middle range where most households can afford to rent.
+
+**Visualization**
+
+```{r}
+x <- seq(mean2 - 4*sd2, mean2 + 4*sd2, length = 1000)
+df2 <- data.frame(x = x, y = dnorm(x, mean2, sd2))
+ggplot(df2, aes(x=x,y=y)) +
+  geom_line() +
+  geom_area(data = subset(df2, x >= lower & x <= upper), aes(x=x,y=y), fill="blue", alpha=0.4) +
+  geom_vline(xintercept = c(lower, upper), linetype="dashed") +
+  labs(title="Normal distribution of monthly rents",
+       subtitle="Shaded area = P(1250 < Rent < 1750)",
+       x="Rent (USD)", y="Density") +
+  theme_minimal()
+```
+
+In the chart, the shaded blue area between $1,250 and $1,750 shows the central portion of the rent distribution. Since it covers most of the curve, it visually confirms that the majority of rental prices are concentrated within this band, while fewer households fall into much higher or much lower rent levels.
+
+**Business Significance:** For landlords, property managers, and policymakers, this information is useful for decision-making. It highlights the price range where most demand lies, helping landlords set competitive rental prices and developers plan housing projects in the right affordability band. Policymakers can also use this insight to design housing programs that target the largest segment of renters.
+
+# Q3: A popular weight-loss program claims users lose significant weight within a month. A nutritionist takes a sample of $n=18$ dieters and finds a sample mean weight loss $\bar{x}=12.5$ pounds and sample standard deviation $s=9.2$ pounds. Assume weight loss is normally distributed. Calculate the 95% confidence interval for the mean weight loss.
+
+We use the t-based confidence interval because the population standard deviation is unknown and $n<30$.
+
+### Formula
+
+**Standard error (SE):**
+
+$$ SE = \frac{s}{\sqrt{n}} $$
+**t-based CI:**
+
+$$\bar{x}\pm t_{\alpha/2,df}.SE$$
+# R Code
+
+```{r}
+# 95% CI for mean weight loss (n = 18)
+n3 <- 18
+xbar3 <- 12.5
+s3 <- 9.2
+df3 <- n3 - 1
+
+# standard error
+se3 <- s3 / sqrt(n3)
+
+# t critical
+tcrit3 <- qt(0.975, df3)
+
+# margin and CI
+margin3 <- tcrit3 * se3
+lower3 <- xbar3 - margin3
+upper3 <- xbar3 + margin3
+
+# output
+c(SE = round(se3, 5), t_crit = round(tcrit3, 6),
+  margin = round(margin3, 5),
+  lower = round(lower3, 2), upper = round(upper3, 2))
+
+```
+
+The 95% confidence interval for the average weight loss is between 7.92 and 17.08 pounds. This means we can be reasonably confident that the true average weight loss for all dieters in this program falls within this range. While individual results may vary widely, the program does appear to lead to a meaningful reduction in weight on average.
+
+**Visualization**
+
+```{r}
+library(ggplot2)
+
+# t-distribution scaled to mean
+t_vals <- seq(-4, 6, length = 1000)
+dens_t <- dt(t_vals, df = df3)
+mean_scale <- xbar3 + t_vals * se3
+df_plot <- data.frame(val = mean_scale, dens = dens_t)
+ggplot(df_plot, aes(x=val, y=dens)) +
+  geom_line() +
+  geom_area(data = subset(df_plot, val >= lower3 & val <= upper3), aes(x=val,y=dens), fill="green", alpha=0.4) +
+  geom_vline(xintercept = c(lower3, upper3), linetype="dashed") +
+  labs(title="95% t-CI for mean weight loss",
+       subtitle="Shaded area = 95% CI for mean (pounds)",
+       x="Weight loss (lb)", y="Density") +
+  theme_minimal()
+
+```
+
+In the chart, the shaded green region shows the confidence interval around the sample mean. It highlights the middle area where the true average is most likely to fall, while the unshaded tails indicate less likely values. The center of the curve is around 12.5 pounds, showing that most likely outcomes are close to this value.
+
+**Business Significance:** For the weight-loss program, this result supports their claim, but with important context. It shows that the program is effective for most users, but not every participant will achieve the same level of success. Marketing teams can use this to build credibility, while healthcare professionals may highlight the variability to set realistic expectations for clients.
+
+# Q4: A student takes a random sample of $n=36$ recent CFA charterholders and computes a sample mean salary $\bar{x}$ = $158{,}000$ with sample standard deviation $s$ = $36{,}000$. Construct the 95% confidence interval for the average salary of a CFA charterholder.
+
+### Formula
+
+**Standard error (SE):**
+
+$$SE = \frac{s}{\sqrt{n}},\hspace{.3cm} Z_{0.975} = 1.96$$
+$$\bar{x}\pm Z_{0.975}⋅SE$$
+
+**Calculation**
+
+$$SE = \frac{36000}{\sqrt{36}}=6000$$
+$$ME=1.96\times6000=11760$$
+
+$$CI: (158000−11760,158000+11760)=(146240,169760)$$
+# R code
+
+```{r}
+n4 <- 36; xbar4 <- 158000; s4 <- 36000
+se4 <- s4 / sqrt(n4)
+z95 <- 1.96
+margin4 <- z95 * se4
+c(SE=se4, margin=margin4, lower=xbar4 - margin4, upper=xbar4 + margin4)
+```
+
+The 95% confidence interval for the average salary of CFA charterholders is approximately $146,240$ to $169,760$. This range suggests that while not every CFA earns the same amount, the typical average salary falls within this band, giving a reliable estimate of earnings potential.
+
+# Visualization
+
+```{r}
+xbar4 <- 158000; se4 <- 6000; lower4 <- 146240; upper4 <- 169760
+x <- seq(xbar4 - 4*se4, xbar4 + 4*se4, length = 1000)
+df4 <- data.frame(x = x, y = dnorm(x, mean = xbar4, sd = se4))
+ggplot(df4, aes(x=x,y=y)) +
+  geom_line() +
+  geom_area(data = subset(df4, x >= lower4 & x <= upper4), aes(x=x,y=y), fill="purple", alpha=0.4) +
+  geom_vline(xintercept = c(lower4, upper4), linetype="dashed") +
+  labs(title="95% CI for mean CFA salary",
+       subtitle="Sampling distribution of mean (shaded = CI)",
+       x="Salary (USD)", y="Density") +
+  theme_minimal()
+```
+
+The purple shaded region in the chart represents the 95% confidence interval. It captures the most plausible values for the true average salary, centered around the sample mean of $158,000. The curve’s peak indicates the most likely value, with decreasing likelihood as we move away from the center.
+
+**Business Significance:** This information is valuable for career decision-making and recruitment. For potential CFA candidates, the interval provides a realistic expectation of salary outcomes, helping them weigh the benefits of pursuing the charter. Employers and HR managers can also use this insight to design competitive compensation packages for retaining top finance professionals.
+
+# Q5: A sample of $n = 5{,}324$ Americans were asked what matters most in a place to live. $\hat{p} = 0.37$ of respondents said job opportunities matter most. Construct the 90% confidence interval for the proportion.
+
+**Formula**
+
+Standard error (SE) for a sample proportion:
+
+$$SE= \frac{\hat{p}(1−\hat{p})}{n}$$
+
+$$CI:\hat{p}\pm Z_{0.95}⋅SE,\hspace{.3cm}Z_{0.95}\approx1.645$$
+**Calculation**
+
+$$\hat{p}(1−\hat{p})=0.37\times0.63\approx0.2331$$
+
+$$SE = \sqrt{\frac{0.2331}{5324}}\approx0.006617$$
+
+$$ME=1.645\times0.006617\approx0.01089$$
+
+$$(0.37−0.01089,0.37+0.01089)\approx(0.35911,0.38089)$$
+# R Code
+
+```{r}
+
+n5 <- 5324
+phat5 <- 0.37
+
+# standard error
+se5 <- sqrt(phat5 * (1 - phat5) / n5)
+
+# z for 90% CI (two-sided => use 0.95 quantile)
+z90 <- qnorm(0.95)  # 1.645
+
+# margin and CI
+margin5 <- z90 * se5
+lower5 <- phat5 - margin5
+upper5 <- phat5 + margin5
+
+# report as proportions and percents
+c(SE = round(se5, 6),
+  z_crit = round(z90, 3),
+  margin = round(margin5, 6),
+  lower_prop = round(lower5, 5),
+  upper_prop = round(upper5, 5),
+  lower_pct = round(100*lower5, 2),
+  upper_pct = round(100*upper5, 2))
+
+```
+The 90% confidence interval for the proportion of Americans who say job opportunities matter most is approximately 35.91% to 38.09%. This means we can be fairly confident that between about one-third and a little over one-third of Americans value job opportunities as the most important factor in choosing where to live.
+
+**Visualization**
+
+```{r}
+library(ggplot2)
+phat5 <- 0.37
+lower5 <- 0.35911
+upper5 <- 0.38089
+
+df <- data.frame(group = "Job opportunities", prop = phat5, lower = lower5, upper = upper5)
+
+ggplot(df, aes(x = group, y = prop)) +
+  geom_col(width = 0.4) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.1) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+  labs(title = "90% Confidence Interval for Proportion",
+       subtitle = "Proportion saying job opportunities matter most",
+       x = "", y = "Proportion (percent)") +
+  theme_minimal()
+
+```
+
+In the boxplot, the dark represents the observed proportion (37%), while the small error above it shows the 90% confidence interval. The interval is narrow, which suggests a high level of precision in the estimate due to the large sample size.
+
+**Business Significance:** This information is useful for city planners, policymakers, and businesses. Since a significant proportion of people value job opportunities most when choosing where to live, cities and companies can prioritize economic development and employment opportunities to attract and retain residents. For real estate developers, emphasizing proximity to strong job markets could increase housing demand.
+
+# Q6: Construct the null and the alternative hypotheses for the following claims:
+# "I am going to get the majority of the votes to win this election."
+# "I suspect that your 10 -inch pizzas are, on average, less than 10 inches in size."
+# "I will have to fine the company because its tablets do not contain an average of 250 mg of ibuprofen as advertised." 
+
+### (a) (a) “I am going to get the majority of the votes to win this election.”
+
+This is a claim about a population proportion $p$ being greater than 0.5 (majority).
+
+Claim: "I will get majority of the votes."
+
+**Formula**
+
+$$H_0:p\leq0.5$$
+$H_0$ assumes the candidate does not have a majority (50% or less). 
+
+$$H_A:p>0.5$$
+$H_A$ is the candidate's claim (strict majority).
+
+# R Code 
+
+If you have observed successes x and sample size n, use binom.test (exact) or prop.test (approx):
+
+```{r}
+# Example: Suppose 60 voters out of 100 support the candidate
+x <- 60   # votes in favor
+n <- 100  # total votes
+
+# One-sided exact binomial test
+binom.test(x, n, p = 0.5, alternative = "greater")
+```
+
+Or (large-sample approx):
+
+```{r}
+# Large sample approx (Z-test for proportions)
+prop.test(x, n, p = 0.5, alternative = "greater", correct = FALSE)
+```
+The null hypothesis assumes that the candidate will receive 50% or fewer votes, while the alternative assumes they will receive more than 50%. Based on the sample (60 out of 100), the test results show a statistically significant p-value below 0.05, suggesting evidence that the candidate has support greater than 50%.
+
+```{r}
+## (a) Election Majority Claim
+# Parameters for binomial test visualization
+x <- 60
+n <- 100
+p0 <- 0.5
+
+# Observed proportion
+p_hat <- x/n
+
+# Plot normal approximation for proportions
+curve(dnorm(x, mean=p0, sd=sqrt(p0*(1-p0)/n)), 
+      from=0.3, to=0.8, lwd=2, col="black",
+      xlab="Proportion", ylab="Density",
+      main="Majority Votes Test")
+
+# Shade rejection region (right tail)
+x_vals <- seq(0.5, 0.8, 0.001)
+y_vals <- dnorm(x_vals, mean=p0, sd=sqrt(p0*(1-p0)/n))
+polygon(c(0.5, x_vals, 0.8), c(0, y_vals, 0), col="lightblue")
+
+# Mark observed proportion
+abline(v=p_hat, col="red", lwd=2)
+legend("topright", legend=c("Observed p-hat","Rejection region"),
+       col=c("red","lightblue"), lwd=2, bty="n")
+
+```
+
+
+The curve shows the expected distribution of sample proportions if the true proportion of votes is 50%. The shaded blue region represents the rejection area (proportions significantly greater than 0.5). The red line shows the observed proportion of 0.6. Since it falls inside the rejection region, the test supports the claim that the candidate has majority support.
+
+**Business Significance:** This result supports the candidate’s claim of likely winning the majority. Campaign teams can use this evidence to boost confidence among supporters and guide resource allocation in remaining undecided areas.
+
+### (b) I suspect that your 10-inch pizzas are, on average, less than 10 inches in size.”
+
+This is a claim about a population mean $\mu$ being less than 10 (pizza under-sized).
+
+Hypotheses (one-sided, left-tail):
+
+$$H_0:\mu=10$$
+$H_0$ is the advertised size;
+
+
+$$H_A:\mu<10$$
+$H_A$ is the suspicion that pizzas are smaller.
+
+### R code
+
+```{r}
+# Example: random sample of pizza diameters (inches)
+pizza_sizes <- c(9.8, 9.7, 9.6, 9.9, 9.5, 10.0, 9.4, 9.8, 9.6, 9.7)
+
+# One-sample t-test (left-tailed)
+t.test(pizza_sizes, mu = 10, alternative = "less")
+
+```
+The null hypothesis assumes that the average pizza size is exactly 10 inches, while the alternative assumes it is less than 10 inches. The sample test gave a mean of 9.7 inches with a very small p-value, providing strong evidence that the pizzas are indeed smaller than advertised.
+
+```{r}
+# Sample data
+pizza_sizes <- c(9.8,9.7,9.6,9.9,9.5,10.0,9.4,9.8,9.6,9.7)
+xbar <- mean(pizza_sizes)
+mu0 <- 10
+s <- sd(pizza_sizes)
+n <- length(pizza_sizes)
+
+# t distribution curve
+curve(dt(x, df=n-1), from=-5, to=2, 
+      main="Pizza Size Test", xlab="t value", ylab="Density")
+
+# Critical value for left-tail
+crit_val <- qt(0.05, df=n-1)
+abline(v=crit_val, col="blue", lwd=2, lty=2)
+
+# Test statistic
+t_value <- (xbar - mu0)/(s/sqrt(n))
+abline(v=t_value, col="red", lwd=2)
+
+legend("topright", legend=c("Test statistic","Critical value"), 
+       col=c("red","blue"), lwd=2, lty=c(1,2))
+
+```
+
+The plot shows the t-distribution of sample averages compared to the claimed mean of 10 inches. The dashed blue line marks the critical boundary, and the red line shows the test statistic. The red line lies in the rejection region (left side), suggesting strong evidence that pizzas are smaller than the advertised 10 inches.
+
+**Business Significance:** For the restaurant, this could damage customer trust and potentially result in penalties for false advertising. Addressing consistency in production and ensuring pizzas meet the promised size would be essential for maintaining reputation and avoiding legal or customer complaints.
+
+### (c) “I will have to fine the company because its tablets do not contain an average of 250 mg of ibuprofen as advertised.”
+
+This is a claim about the mean being not equal to 250 mg — a two-sided test.
+
+### Hypotheses (two-sided):
+
+$$H_0:\mu=250$$
+$$H_A:\mu\neq250$$
+### R code
+
+```{r}
+# Example: random sample of tablet content (mg)
+tablets <- c(248, 251, 249, 252, 247, 250, 246, 253, 249, 251)
+
+# One-sample t-test (two-sided)
+t.test(tablets, mu = 250, alternative = "two.sided")
+```
+The null hypothesis assumes the tablets contain exactly 250 mg on average, while the alternative assumes the average is not equal to 250 mg. The test produced a mean of 249.6 mg with a large p-value (greater than 0.05), suggesting there is no strong statistical evidence that the tablets differ from the advertised amount.
+
+```{r}
+# Sample data
+tablets <- c(248,251,249,252,247,250,246,253,249,251)
+xbar <- mean(tablets)
+mu0 <- 250
+s <- sd(tablets)
+n <- length(tablets)
+
+# Plot t distribution
+curve(dt(x, df=n-1), from=-4, to=4,
+      main="Tablet Ibuprofen Test", xlab="t value", ylab="Density")
+
+# Critical values for two-tailed test
+crit_left <- qt(0.025, df=n-1)
+crit_right <- qt(0.975, df=n-1)
+abline(v=crit_left, col="blue", lwd=2, lty=2)
+abline(v=crit_right, col="blue", lwd=2, lty=2)
+
+# Test statistic
+t_value <- (xbar - mu0)/(s/sqrt(n))
+abline(v=t_value, col="red", lwd=2)
+
+legend("topright", legend=c("Test statistic","Critical values"),
+       col=c("red","blue"), lwd=2, lty=c(1,2))
+
+```
+
+The plot shows the t-distribution under the assumption that the true mean is 250 mg. The dashed blue lines indicate the rejection regions on both sides (two-tailed test). The red line (test statistic) lies well within the acceptance region, meaning there is no significant difference between the sample average (249.6 mg) and the advertised 250 mg.
+
+**Business Significance:** This means the company’s tablets are consistent with their claim, and no penalty would be justified based on this sample. However, ongoing quality checks are important to maintain compliance and consumer trust in the long run.
+
+### Q7: This past year, home prices in the Midwest increased by an average of 6.6%. A Realtor collects data on $n=36$ home sales in the West. He finds an average increase $\bar{x}=7.5%$ with sample standard deviation $s=2%$. Can he conclude the average increase in the West is greater than the Midwest? Use $\alpha=0.05$.
+
+### Formulas 
+
+Standard Error:
+
+$$ SE = \frac{s}{\sqrt{n}} $$
+$$ SE = \frac{0.02}{\sqrt{36}}\approx0.0033333 $$
+$$df=36-1\approx35$$
+t-statistic:
+
+$$Z = \frac{\bar{X}-\mu_0}{SE}$$
+$$Z = \frac{0.075-0.066}{0.0033333}\approx2.7$$
+One-sided p-value:
+
+$t = 2.7$, $p\text{-value} \approx 0.0053$
+
+
+```{r}
+# one-sided t-test (West vs Midwest)
+n7 <- 36
+xbar7 <- 0.075   # 7.5%
+mu0 <- 0.066     # 6.6%
+s7 <- 0.02       # 2%
+
+# standard error
+se7 <- s7 / sqrt(n7)
+
+# t statistic
+t7 <- (xbar7 - mu0) / se7
+df7 <- n7 - 1
+
+# one-sided p-value (right-tail)
+pval7 <- 1 - pt(t7, df = df7)
+
+# outputs
+c(SE = round(se7, 6),
+  t_stat = round(t7, 3),
+  df = df7,
+  p_value = round(pval7, 4))
+
+```
+
+The one-sided t-test gives t = 2.70 and p ≈ 0.0053, so we reject the null at α = 0.05. The sample provides strong evidence that the average home-price increase in the West (7.5%) is greater than the Midwest benchmark (6.6%). The 95% confidence interval for the West mean is approximately 6.82% to 8.18%, so the observed difference (≈0.9 percentage points) is small but statistically significant.
+
+# Visualization
+
+```{r}
+df7 <- 35; t_obs <- t7
+x <- seq(-4, 6, length=1000)
+dfp <- data.frame(t=x, dens=dt(x, df=df7))
+ggplot(dfp, aes(x=t,y=dens)) +
+  geom_line() +
+  geom_area(data=subset(dfp, t>=t_obs), aes(x=t,y=dens), fill="red", alpha=0.4) +
+  geom_vline(xintercept = t_obs, linetype="dashed") +
+  labs(title="One-sided t-test (H_A: mu > 0.066)",
+       subtitle=paste("Observed t =", round(t_obs,3), "p-value ≈", round(1-pt(t_obs, df7),4)),
+       x="t value", y="Density") + theme_minimal()
+
+```
+
+The t-distribution plot shows the observed t-value (2.70) to the right of the critical region (dashed line), with a small shaded right tail — this shaded area is the p-value. The small tail area visually supports strong evidence against the null hypothesis.
+
+**Business significance:** Although the difference is modest (~0.9 percentage points), it may still matter for regional pricing strategies and investment expectations. Real estate agents and investors could treat the West as showing slightly stronger short-term price growth, but should confirm with larger samples or additional data before making major pricing or allocation changes.
+
+# Q8: Some first-time home buyers (millennials) are raiding their retirement accounts to cover down payments. An economist suspects the percentage who dip into retirement exceeds 20%. A random sample ofn=190 millennials found x=50 who did so. Test atα=0.05.
+
+Formulas: 
+
+**Sample proportion:**
+
+$$\hat{p}=\frac{x}{n}$$
+
+$$\hat{p}=\frac{50}{190}\approx0.26316$$
+
+**Standard error under H0:**
+
+$$SE = \sqrt{\frac{p_0(1-p_0)}{n}}$$
+$$SE = \sqrt{\frac{0.20\times0.80}{190}}\approx0.02902$$
+
+**Z-statistic:**
+
+$$Z= \frac{\hat{p}-p_0}{SE}$$
+$$Z= \frac{0.26316-0.20}{0.02902}\approx2.1764$$
+One-sided p-value:
+
+$$p=1−\Phi(2.1764)\approx0.0148$$
+### R code
+
+```{r}
+# One-sided z-test for proportion
+n8 <- 190
+x8 <- 50
+phat8 <- x8 / n8
+p0 <- 0.20
+
+# standard error under H0
+se8 <- sqrt(p0 * (1 - p0) / n8)
+
+# z statistic and one-sided p-value
+z8 <- (phat8 - p0) / se8
+pval8 <- 1 - pnorm(z8)   # one-sided (right tail)
+
+# results
+c(phat = round(phat8, 6),
+  SE = round(se8, 8),
+  z_stat = round(z8, 6),
+  p_value = round(pval8, 6))
+
+```
+
+Sample proportion 
+
+$$\hat{p}=50/190\approx0.2632, z = 2.176, p\approx 0.0148$$ Since $$p < 0.05$$, we reject the null and conclude the proportion of millennials who raided retirement accounts (26.3%) is significantly greater than 20%. A 95% confidence interval for the true proportion is approximately 20.05% to 32.58%.
+
+**Visualization**
+
+```{r}
+z_obs <- z8
+x <- seq(-4, 4, length=1000)
+dfz <- data.frame(z=x, dens=dnorm(x))
+ggplot(dfz, aes(x=z,y=dens)) +
+  geom_line() +
+  geom_area(data=subset(dfz, z>=z_obs), aes(x=z,y=dens), fill="red", alpha=0.4) +
+  geom_vline(xintercept = z_obs, linetype="dashed") +
+  labs(title="One-sided z-test for proportion (H_A: p > 0.20)",
+       subtitle=paste("Observed z =", round(z_obs,3), "p-value ≈", round(1-pnorm(z_obs),4)),
+       x="z value", y="Density") + theme_minimal()
+
+
+```
+
+The normal (z) curve shows the observed z-value to the right of the critical cutoff; the shaded right tail (small area) equals the p-value. The shaded area indicates that the observed proportion is unlikely under the null hypothesis (p0 = 0.20).
+
+**Business significance:** This is important for financial institutions, policymakers, and retirement planners. A solid minority (~1 in 4) of first-time buyers tapping retirement savings suggests increased short-term liquidity needs and potential long-term retirement shortfalls. Lenders, advisors, and policymakers might respond by offering down-payment assistance programs, targeted financial counseling, or adjusted lending criteria for this group.
+
+# Short Answer Questions
+
+### 1. What is the central limit theorem? How is the theorem applied to analytics?
+
+Answer: The CLT states that when we take sufficiently large random samples from any population, the sampling distribution of the sample mean will be approximately normal, regardless of the population’s original distribution. In analytics, this allows us to make inferences about population parameters using normal probability models, even if the underlying data are not perfectly normal. It is especially useful for hypothesis testing and confidence intervals.
+
+### 2. What is the role of the distribution of the sample mean and proportion?
+
+Answer: The sampling distributions of the mean and proportion describe how these statistics vary from sample to sample. They allow us to estimate population parameters and quantify uncertainty through standard errors. This forms the basis for conducting hypothesis tests and constructing confidence intervals in analytics.
